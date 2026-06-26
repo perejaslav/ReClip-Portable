@@ -777,7 +777,6 @@ Suppress HTTPS certificate validation
 .TP
 --prefer-insecure
 Use an unencrypted connection to retrieve information about the video
-(Currently supported only for YouTube)
 .TP
 --add-headers \f[I]FIELD:VALUE\f[R]
 Specify a custom HTTP header and its value, separated by a colon
@@ -1085,7 +1084,9 @@ separated by a \[dq]:\[dq].
 Supported values of \[dq]WHEN\[dq] are the same as that of
 --use-postprocessor (default: after_move).
 The same syntax as the output template can be used to pass any field as
-arguments to the command.
+arguments to the command; however, for security reasons the only allowed
+conversions are: \[dq]i\[dq]/\[dq]d\[dq] (signed integer decimal),
+\[dq]f\[dq] (floating-point decimal) and \[dq]q\[dq] (shell-quoted).
 If no fields are passed, %(filepath,_filename|)q is appended to the end
 of the command.
 This option can be used multiple times
@@ -3129,23 +3130,28 @@ or refer to their documentation
 There are currently three release channels for binaries:
 \f[V]stable\f[R], \f[V]nightly\f[R] and \f[V]master\f[R].
 .IP \[bu] 2
-\f[V]stable\f[R] is the default channel, and many of its changes have
-been tested by users of the \f[V]nightly\f[R] and \f[V]master\f[R]
-channels.
+\f[V]stable\f[R] is the default channel, which offers releases published
+on a (mostly) monthly schedule.
+While it is named \f[V]stable\f[R] due to many of its changes having
+been tested by users of the \f[V]nightly\f[R] or \f[V]master\f[R]
+release channels, the latest \f[V]stable\f[R] release is often
+\[dq]stale\[dq] and prone to external breakage (i.e.
+sites changing things on their end and breaking yt-dlp).
 .IP \[bu] 2
-The \f[V]nightly\f[R] channel has releases scheduled to build every day
-around midnight UTC, for a snapshot of the project\[aq]s new patches and
-changes.
-This is the \f[B]recommended channel for regular users\f[R] of yt-dlp.
+The \f[V]nightly\f[R] channel offers releases that publish shortly
+before midnight UTC on any day that sees changes to the codebase.
+This channel serves as a snapshot of the project\[aq]s development, and
+it is the \f[B]recommended channel for regular users\f[R] of yt-dlp.
 The \f[V]nightly\f[R] releases are available from
 yt-dlp/yt-dlp-nightly-builds (https://github.com/yt-dlp/yt-dlp-nightly-builds/releases)
 or as development releases of the \f[V]yt-dlp\f[R] PyPI package (which
 can be installed with pip\[aq]s \f[V]--pre\f[R] flag).
 .IP \[bu] 2
-The \f[V]master\f[R] channel features releases that are built after each
-push to the master branch, and these will have the very latest fixes and
-additions, but may also be more prone to regressions.
-They are available from
+The \f[V]master\f[R] channel offers \[dq]canary\[dq] releases that
+publish after each push to the master branch.
+This channel will always provide the very latest fixes and features, but
+may be prone to bugs or regressions.
+The \f[V]master\f[R] releases are available from
 yt-dlp/yt-dlp-master-builds (https://github.com/yt-dlp/yt-dlp-master-builds/releases).
 .PP
 When using \f[V]--update\f[R]/\f[V]-U\f[R], a release binary will only
@@ -3210,14 +3216,13 @@ various post-processing tasks.
 License depends on the build (https://www.ffmpeg.org/legal.html)
 .RS 2
 .PP
-There are bugs in ffmpeg that cause various issues when used alongside
-yt-dlp.
-Since ffmpeg is such an important dependency, we provide custom
-builds (https://github.com/yt-dlp/FFmpeg-Builds#ffmpeg-static-auto-builds)
-with patches for some of these issues at
-yt-dlp/FFmpeg-Builds (https://github.com/yt-dlp/FFmpeg-Builds).
+Since ffmpeg is such an important dependency, we provide our own builds
+at yt-dlp/FFmpeg-Builds (https://github.com/yt-dlp/FFmpeg-Builds).
+In the past, patches were applied to these builds in order to fix common
+issues for yt-dlp users, but currently our builds are equivalent to
+upstream ffmpeg.
 See the readme (https://github.com/yt-dlp/FFmpeg-Builds#patches-applied)
-for details on the specific issues solved by these builds
+for details
 .PP
 \f[B]Important\f[R]: What you need is ffmpeg \f[I]binary\f[R],
 \f[B]NOT\f[R] the Python package of the same
@@ -3280,8 +3285,7 @@ Can be installed with the \f[V]curl-cffi\f[R] extra, e.g.
 \f[V]pip install \[dq]yt-dlp[default,curl-cffi]\[dq]\f[R]
 .IP \[bu] 2
 Currently included in most builds \f[I]except\f[R] \f[V]yt-dlp\f[R]
-(Unix zipimport binary), \f[V]yt-dlp_x86\f[R] (Windows 32-bit) and
-\f[V]yt-dlp_musllinux_aarch64\f[R]
+(Unix zipimport binary) and \f[V]yt-dlp_x86\f[R] (Windows 32-bit)
 .RE
 .SS Metadata
 .IP \[bu] 2
@@ -3365,7 +3369,7 @@ You can run the following commands:
 .IP
 .nf
 \f[C]
-python devscripts/install_deps.py --include-extra pyinstaller
+python devscripts/install_deps.py --include-group pyinstaller
 python devscripts/make_lazy_extractors.py
 python -m bundle.pyinstaller
 \f[R]
@@ -3861,9 +3865,6 @@ of m3u8/mpd videos in parallel.
 Use \f[V]--concurrent-fragments\f[R] (\f[V]-N\f[R]) option to set the
 number of threads used
 .IP \[bu] 2
-\f[B]Aria2c with HLS/DASH\f[R]: You can use \f[V]aria2c\f[R] as the
-external downloader for DASH(mpd) and HLS(m3u8) formats
-.IP \[bu] 2
 \f[B]New and fixed extractors\f[R]: Many new extractors have been added
 and a lot of existing ones have been fixed.
 See the changelog or the list of supported sites
@@ -4054,13 +4055,13 @@ different/smarter than in youtube-dl.
 You can use \f[V]--compat-options filename-sanitization\f[R] to revert
 to youtube-dl\[aq]s behavior
 .IP \[bu] 2
-[STRIKEOUT:yt-dlp tries to parse the external downloader outputs into
-the standard progress output if possible (Currently implemented:
-aria2c (https://github.com/yt-dlp/yt-dlp/issues/5931)).
+(Not currently implemented) [STRIKEOUT:yt-dlp tries to parse the
+external downloader outputs into the standard progress output if
+possible.
 You can use \f[V]--compat-options no-external-downloader-progress\f[R]
 to get the downloader output as-is]
 .IP \[bu] 2
-yt-dlp versions between 2021.09.01 and 2023.01.02 applies
+yt-dlp versions from 2021.09.01 to 2022.11.11 (inclusive) applied
 \f[V]--match-filters\f[R] to nested playlists.
 This was an unintentional side-effect of
 8f18ac (https://github.com/yt-dlp/yt-dlp/commit/8f18aca8717bb0dd49054555af8d386e5eda3a88)
@@ -4068,7 +4069,7 @@ and is fixed in
 d7b460 (https://github.com/yt-dlp/yt-dlp/commit/d7b460d0e5fc710950582baed2e3fc616ed98a80).
 Use \f[V]--compat-options playlist-match-filter\f[R] to revert this
 .IP \[bu] 2
-yt-dlp versions between 2021.11.10 and 2023.06.21 estimated
+yt-dlp versions from 2021.11.10 to 2023.06.21 (inclusive) estimated
 \f[V]filesize_approx\f[R] values for fragmented/manifest formats.
 This was added for convenience in
 f2fe69 (https://github.com/yt-dlp/yt-dlp/commit/f2fe69c7b0d208bdb1f6292b4ae92bc1e1a7444a),
@@ -4100,10 +4101,10 @@ For convenience, there are some compat option aliases available to use:
 this!\f[R])
 .IP \[bu] 2
 \f[V]--compat-options youtube-dl\f[R]: Same as
-\f[V]--compat-options all,-multistreams,-playlist-match-filter,-manifest-filesize-approx,-allow-unsafe-ext,-prefer-vp9-sort\f[R]
+\f[V]--compat-options all,-multistreams,-playlist-match-filter,-manifest-filesize-approx,-allow-unsafe-ext,-prefer-vp9-sort,-allow-unsafe-exec-expansion\f[R]
 .IP \[bu] 2
 \f[V]--compat-options youtube-dlc\f[R]: Same as
-\f[V]--compat-options all,-no-live-chat,-no-youtube-channel-redirect,-playlist-match-filter,-manifest-filesize-approx,-allow-unsafe-ext,-prefer-vp9-sort\f[R]
+\f[V]--compat-options all,-no-live-chat,-no-youtube-channel-redirect,-playlist-match-filter,-manifest-filesize-approx,-allow-unsafe-ext,-prefer-vp9-sort,-allow-unsafe-exec-expansion\f[R]
 .IP \[bu] 2
 \f[V]--compat-options 2021\f[R]: Same as
 \f[V]--compat-options 2022,no-certifi,filename-sanitization\f[R]
@@ -4136,9 +4137,25 @@ extension (including unsafe ones) to be downloaded
 :warning: Only use if a valid file download is rejected because its
 extension is detected as uncommon
 .PP
-\f[B]This option can enable remote code execution!
-Consider opening an
-issue (https://github.com/yt-dlp/yt-dlp/issues/new/choose) instead!\f[R]
+\f[B]This option can enable remote code execution!\f[R] Consider opening
+an issue (https://github.com/yt-dlp/yt-dlp/issues/new/choose) instead!
+.RE
+.RE
+.IP \[bu] 2
+\f[V]--compat-options allow-unsafe-exec-expansion\f[R]: The
+\f[V]--exec\f[R] option allows output template syntax to be used in its
+commands; however, for security reasons the conversions that can be used
+are restricted to \f[V]i\f[R]/\f[V]d\f[R] (signed integer decimal),
+\f[V]f\f[R] (floating-point decimal) and \f[V]q\f[R] (shell-quoted).
+yt-dlp versions from 2021.04.11 to 2026.03.17 (inclusive) did not apply
+this restriction.
+This option reverts this restriction
+.RS 2
+.RS
+.PP
+:warning: \f[B]This option can enable remote code execution!\f[R]
+Consider using \f[V]%()q\f[R] conversions in your exec command templates
+for any string values.
 .RE
 .RE
 .SS Deprecated options

@@ -10,3 +10,20 @@ app/LICENSE
 .env
 .env.*
 logs/
+
+# Python packages (yt-dlp и другие зависимости устанавливаются через pip)
+python/Lib/site-packages/*
+python/Scripts/*
+# Не исключаем __init__.py и другие системные файлы, если они есть
+!python/Lib/site-packages/README.md
+!python/Lib/site-packages/__init__.py
+!python/Lib/site-packages/_distutils_hack/
+!python/Lib/site-packages/distutils-precedence.pth
+!python/Lib/site-packages/_virtualenv.pth
+!python/Lib/site-packages/_virtualenv.py
+!python/Lib/site-packages/pip/
+!python/Lib/site-packages/pip-*.dist-info/
+!python/Lib/site-packages/setuptools/
+!python/Lib/site-packages/setuptools-*.dist-info/
+!python/Lib/site-packages/wheel/
+!python/Lib/site-packages/wheel-*.dist-info/
