@@ -12,15 +12,30 @@ DOWNLOAD_DIR = os.path.join(os.path.dirname(__file__), "downloads")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 # Cookie support for sites requiring authentication (YouTube, Twitter, etc.)
-# Set environment variable RECLIP_COOKIES_BROWSER to use cookies from your browser:
-# Valid values: "chrome", "firefox", "edge", "brave", "opera", "vivaldi", "safari"
-# Example: set RECLIP_COOKIES_BROWSER=chrome
+# Priority:
+#   1. File 'cookies.txt' in project root (most reliable)
+#   2. Environment variable RECLIP_COOKIES_BROWSER for --cookies-from-browser
+
+# Check for cookies.txt file in parent directory (project root)
+BASE_DIR = os.path.dirname(os.path.dirname(__file__))
+COOKIES_FILE = os.path.join(BASE_DIR, "cookies.txt")
 COOKIES_BROWSER = os.environ.get("RECLIP_COOKIES_BROWSER")
+
+# Determine which cookie method to use
+USE_COOKIES_FILE = os.path.exists(COOKIES_FILE)
+USE_COOKIES_BROWSER = bool(COOKIES_BROWSER) and not USE_COOKIES_FILE
 
 
 def _add_cookies_option(cmd):
-    """Add --cookies-from-browser option to yt-dlp command if configured."""
-    if COOKIES_BROWSER:
+    """Add cookies option to yt-dlp command if configured.
+    
+    Priority:
+    1. cookies.txt file (most reliable)
+    2. --cookies-from-browser (if configured and no file found)
+    """
+    if USE_COOKIES_FILE:
+        cmd.extend(["--cookies", COOKIES_FILE])
+    elif USE_COOKIES_BROWSER:
         cmd.extend(["--cookies-from-browser", COOKIES_BROWSER])
 
 jobs = {}
