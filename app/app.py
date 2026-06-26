@@ -11,6 +11,18 @@ app = Flask(__name__)
 DOWNLOAD_DIR = os.path.join(os.path.dirname(__file__), "downloads")
 os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
+# Cookie support for sites requiring authentication (YouTube, Twitter, etc.)
+# Set environment variable RECLIP_COOKIES_BROWSER to use cookies from your browser:
+# Valid values: "chrome", "firefox", "edge", "brave", "opera", "vivaldi", "safari"
+# Example: set RECLIP_COOKIES_BROWSER=chrome
+COOKIES_BROWSER = os.environ.get("RECLIP_COOKIES_BROWSER")
+
+
+def _add_cookies_option(cmd):
+    """Add --cookies-from-browser option to yt-dlp command if configured."""
+    if COOKIES_BROWSER:
+        cmd.extend(["--cookies-from-browser", COOKIES_BROWSER])
+
 jobs = {}
 
 
@@ -19,6 +31,7 @@ def run_download(job_id, url, format_choice, format_id):
     out_template = os.path.join(DOWNLOAD_DIR, f"{job_id}.%(ext)s")
 
     cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "-o", out_template]
+    _add_cookies_option(cmd)
 
     if format_choice == "audio":
         cmd += ["-x", "--audio-format", "mp3"]
@@ -87,6 +100,7 @@ def get_info():
         return jsonify({"error": "No URL provided"}), 400
 
     cmd = [sys.executable, "-m", "yt_dlp", "--no-playlist", "-j", url]
+    _add_cookies_option(cmd)
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
