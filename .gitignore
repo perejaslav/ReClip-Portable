@@ -27,3 +27,6 @@ python/Scripts/*
 !python/Lib/site-packages/setuptools-*.dist-info/
 !python/Lib/site-packages/wheel/
 !python/Lib/site-packages/wheel-*.dist-info/
+
+# Cookies (session secrets)
+cookies.txt
