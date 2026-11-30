@@ -119,7 +119,7 @@ ReClip использует cookies в следующем порядке при�
 
 Скопируйте (или переименуйте) экспортированный файл в корневую папку ReClip:
 ```
-D:\AI\ReClip-Portable\cookies.txt
+<путь к папке ReClip-Portable>\cookies.txt
 ```
 
 #### Шаг 4: Запустите ReClip
@@ -159,7 +159,7 @@ start-reclip-with-cookies.bat
 После настройки запустите ReClip и попробуйте получить информацию о видео, которое раньше выдавало ошибку:
 
 ```cmd
-cd D:\AI\ReClip-Portable
+cd <путь к папке ReClip-Portable>
 python\python.exe -m yt_dlp --cookies cookies.txt --no-playlist --skip-download -j "https://www.youtube.com/watch?v=ASymtdTUJdY"
 ```
 
